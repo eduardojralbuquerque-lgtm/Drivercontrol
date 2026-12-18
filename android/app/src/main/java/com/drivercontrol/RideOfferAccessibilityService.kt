@@ -12,7 +12,7 @@ import java.util.Locale
 class RideOfferAccessibilityService : AccessibilityService() {
     private var wm: WindowManager? = null
     private var panel: TextView? = null
-    private val ridePackages = setOf("com.ubercab", "com.didi.food", "com.app99")
+    private val ridePackages = setOf("com.ubercab.driver", "com.didi.driver", "com.ubercab", "com.app99")
 
     override fun onServiceConnected() {
         wm = getSystemService(WINDOW_SERVICE) as WindowManager
