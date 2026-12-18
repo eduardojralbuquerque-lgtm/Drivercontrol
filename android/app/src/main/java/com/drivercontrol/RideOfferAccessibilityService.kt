@@ -19,6 +19,13 @@ class RideOfferAccessibilityService : AccessibilityService() {
         show("DriverControl ativo\nAguardando oferta…")
     }
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        val consent = getSharedPreferences("drivercontrol_privacy", MODE_PRIVATE)
+            .getBoolean("offer_reading_consent", false)
+        if (!consent) {
+            panel?.let { try { wm?.removeView(it) } catch (_: Exception) {} }
+            panel = null
+            return
+        }
         if (event == null || event.packageName?.toString() !in ridePackages) return
         val root = rootInActiveWindow ?: return
         val found = mutableListOf<String>()
