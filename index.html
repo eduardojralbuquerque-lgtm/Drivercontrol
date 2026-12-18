@@ -4,122 +4,151 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101827">
-<meta name="description" content="Controle ganhos, despesas e lucro do seu trabalho como motorista ou entregador.">
+<meta name="description" content="Analise ofertas de corrida por quilômetro, hora e custo estimado.">
 <link rel="manifest" href="manifest.webmanifest">
-<title>DriverControl</title>
+<title>DriverControl — Analisador de Corridas</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1220;--panel:#121d2e;--line:#263449;--muted:#9aabc1;--green:#38d996;--red:#ff7373;--blue:#77a9ff}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f4f7fb;font:15px system-ui,-apple-system,Segoe UI,sans-serif}
-main{max-width:680px;margin:auto;padding:22px 16px 40px}
+main{max-width:680px;margin:auto;padding:20px 15px 42px}
 header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
 .logo{font-weight:850;font-size:22px;letter-spacing:-.7px}.logo span{color:var(--green)}
-.tag{font-size:11px;color:var(--green);border:1px solid #28694f;padding:5px 9px;border-radius:99px}
-h1{font-size:25px;margin:8px 0 5px;letter-spacing:-.7px}p.sub{color:var(--muted);margin:0 0 20px}
+.tag{font-size:10px;color:var(--green);border:1px solid #28694f;padding:5px 9px;border-radius:99px;white-space:nowrap}
+h1{font-size:25px;margin:8px 0 5px;letter-spacing:-.7px}p.sub{color:var(--muted);margin:0 0 19px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:13px 0}
-.summary{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.metric{background:#0d1726;border-radius:13px;padding:13px}.metric small{color:var(--muted);display:block;margin-bottom:7px}.metric strong{font-size:22px}
-.metric.net{grid-column:1/-1;border:1px solid #28694f}.metric.net strong{font-size:30px;color:var(--green)}
-h2{font-size:17px;margin:0 0 14px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+h2{font-size:17px;margin:0 0 14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
 label{font-size:12px;color:var(--muted);display:block;margin-bottom:6px}
 input,select{width:100%;background:#0b1422;color:#fff;border:1px solid var(--line);border-radius:11px;padding:12px;font:inherit;min-width:0}
-input:focus,select:focus{outline:2px solid var(--blue);border-color:transparent}
-.field{margin-bottom:12px}
-button{border:0;border-radius:12px;padding:13px 15px;font:700 15px inherit;cursor:pointer}
-.primary{width:100%;background:var(--green);color:#062116;margin-top:5px}
-.secondary{background:#22334b;color:#eaf1fb}
+input:focus{outline:2px solid var(--blue);border-color:transparent}.field{margin-bottom:12px}
+button{border:0;border-radius:12px;padding:13px 15px;font:700 15px system-ui;cursor:pointer}
+.primary{width:100%;background:var(--green);color:#062116;margin-top:4px}.secondary{background:#22334b;color:#eaf1fb}
 .row{display:flex;gap:8px;align-items:center;justify-content:space-between}
-.item{border-top:1px solid var(--line);padding:12px 0;display:flex;justify-content:space-between;gap:10px}
-.item small{color:var(--muted);display:block;margin-top:3px}
-.positive{color:var(--green)}.negative{color:var(--red)}
+.results{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.metric{background:#0d1726;border-radius:13px;padding:13px;min-width:0}
+.metric small{color:var(--muted);display:block;margin-bottom:7px}.metric strong{font-size:22px;overflow-wrap:anywhere}
+.metric.wide{grid-column:1/-1}.metric.net{border:1px solid #28694f}.metric.net strong{font-size:27px;color:var(--green)}
+.status{padding:12px;border-radius:12px;margin-top:12px;font-weight:700}
+.good{background:#123326;color:var(--green);border:1px solid #28694f}
+.warn{background:#392d16;color:#ffd27b;border:1px solid #705522}
+.bad{background:#391f27;color:#ff9292;border:1px solid #703744}
 .note{color:var(--muted);font-size:12px;line-height:1.5}
 .tabs{display:flex;gap:8px;margin:18px 0}.tabs button{flex:1;background:#172438;color:#b9c7d9}.tabs button.active{background:#29405d;color:white}
-.hidden{display:none}
+.hidden{display:none}.item{border-top:1px solid var(--line);padding:12px 0;display:flex;justify-content:space-between;gap:10px}
+.item small{color:var(--muted);display:block;margin-top:3px}
+details summary{cursor:pointer;color:#dce7f5;font-weight:700;padding:3px 0 12px}
 @media(max-width:380px){.grid{grid-template-columns:1fr}.metric strong{font-size:19px}}
 </style>
 </head>
 <body>
 <main>
-<header><div class="logo">Driver<span>Control</span></div><div class="tag">VERSÃO 1.0</div></header>
-<h1>Seu trabalho, sob controle.</h1>
-<p class="sub">Registre o dia e descubra quanto realmente sobrou.</p>
-<div class="summary">
- <div class="metric"><small>Faturamento</small><strong id="totalIn">R$ 0,00</strong></div>
- <div class="metric"><small>Despesas</small><strong id="totalOut">R$ 0,00</strong></div>
- <div class="metric net"><small>Lucro líquido registrado</small><strong id="net">R$ 0,00</strong></div>
+<header><div class="logo">Driver<span>Control</span></div><div class="tag">ANALISADOR 2.0</div></header>
+<h1>Essa corrida compensa?</h1>
+<p class="sub">Analise o valor por quilômetro, por hora e o custo estimado antes de aceitar.</p>
+
+<section id="calculator">
+<div class="card">
+<h2>1. Dados da oferta</h2>
+<div class="grid">
+ <div class="field"><label for="fare">Valor oferecido (R$)</label><input id="fare" type="number" min="0" step=".01" inputmode="decimal" placeholder="Ex.: 18,50"></div>
+ <div class="field"><label for="pickupKm">Distância até buscar (km)</label><input id="pickupKm" type="number" min="0" step=".1" inputmode="decimal" placeholder="Ex.: 2,5"></div>
+ <div class="field"><label for="tripKm">Distância da viagem (km)</label><input id="tripKm" type="number" min="0" step=".1" inputmode="decimal" placeholder="Ex.: 9,5"></div>
+ <div class="field"><label for="pickupMin">Tempo até buscar (min)</label><input id="pickupMin" type="number" min="0" step="1" inputmode="numeric" placeholder="Ex.: 6"></div>
+ <div class="field"><label for="tripMin">Tempo da viagem (min)</label><input id="tripMin" type="number" min="0" step="1" inputmode="numeric" placeholder="Ex.: 24"></div>
 </div>
+<p class="note">Use os quilômetros e minutos totais da oferta, incluindo o deslocamento até o passageiro. Se o app já mostrar o total, não some novamente.</p>
+</div>
+
+<div class="card">
+<h2>2. Seu veículo e suas metas</h2>
+<div class="grid">
+ <div class="field"><label for="fuelPrice">Preço do combustível (R$/L)</label><input id="fuelPrice" type="number" min="0" step=".01" inputmode="decimal" placeholder="Ex.: 6,20"></div>
+ <div class="field"><label for="consumption">Consumo médio (km/L)</label><input id="consumption" type="number" min="0" step=".1" inputmode="decimal" placeholder="Ex.: 10"></div>
+ <div class="field"><label for="targetKm">Meta mínima por km (R$)</label><input id="targetKm" type="number" min="0" step=".01" inputmode="decimal" placeholder="Opcional"></div>
+ <div class="field"><label for="targetHour">Meta mínima por hora (R$)</label><input id="targetHour" type="number" min="0" step=".01" inputmode="decimal" placeholder="Opcional"></div>
+</div>
+<p class="note">Configure combustível e consumo para estimar o gasto da corrida. As metas são suas: não existe um valor universal que sirva para todos os motoristas.</p>
+<button class="primary" onclick="analyze()">Analisar corrida</button>
+</div>
+
+<div class="card" id="resultCard">
+<div class="row"><h2>Resultado da análise</h2><span class="tag">SIMULAÇÃO</span></div>
+<div class="results">
+ <div class="metric"><small>Ganho bruto por km</small><strong id="perKm">—</strong></div>
+ <div class="metric"><small>Ganho bruto por hora</small><strong id="perHour">—</strong></div>
+ <div class="metric"><small>Distância total</small><strong id="totalKm">—</strong></div>
+ <div class="metric"><small>Tempo total</small><strong id="totalTime">—</strong></div>
+ <div class="metric"><small>Combustível estimado</small><strong id="fuelCost">—</strong></div>
+ <div class="metric net"><small>Após combustível*</small><strong id="afterFuel">—</strong></div>
+</div>
+<div id="verdict" class="status warn">Preencha os dados da oferta e toque em “Analisar corrida”.</div>
+<p class="note">*Estimativa simplificada: valor da oferta menos combustível calculado pela distância total e consumo informado. Não inclui manutenção, pneus, depreciação, impostos, taxas ou deslocamento posterior.</p>
+<button class="secondary" style="width:100%;margin-top:8px" onclick="saveOffer()">Salvar análise no histórico</button>
+</div>
+</section>
+
 <div class="tabs">
- <button class="active" id="tabEntry" onclick="showTab('entry')">Lançar dia</button>
- <button id="tabHistory" onclick="showTab('history')">Histórico</button>
+<button class="active" id="tabCalc" onclick="showTab('calculator')">Calculadora</button>
+<button id="tabHistory" onclick="showTab('history')">Histórico</button>
 </div>
-<section id="entry">
-<div class="card">
-<h2>1. Ganhos</h2>
-<div class="grid">
- <div class="field"><label for="date">Data</label><input id="date" type="date"></div>
- <div class="field"><label for="app">Aplicativo / origem</label><select id="app"><option>Uber</option><option>99</option><option>iFood</option><option>Rappi</option><option>Entrega própria</option><option>Outro</option></select></div>
- <div class="field"><label for="income">Total recebido (R$)</label><input id="income" type="number" min="0" step=".01" placeholder="Ex.: 250"></div>
- <div class="field"><label for="hours">Horas trabalhadas</label><input id="hours" type="number" min="0" step=".25" placeholder="Ex.: 8"></div>
-</div>
-</div>
-<div class="card">
-<h2>2. Despesas</h2>
-<div class="grid">
- <div class="field"><label for="fuel">Combustível (R$)</label><input id="fuel" type="number" min="0" step=".01" placeholder="0,00"></div>
- <div class="field"><label for="food">Alimentação (R$)</label><input id="food" type="number" min="0" step=".01" placeholder="0,00"></div>
- <div class="field"><label for="maintenance">Manutenção / reserva (R$)</label><input id="maintenance" type="number" min="0" step=".01" placeholder="0,00"></div>
- <div class="field"><label for="other">Outras despesas (R$)</label><input id="other" type="number" min="0" step=".01" placeholder="0,00"></div>
-</div>
-</div>
-<div class="card">
-<h2>3. Desempenho</h2>
-<div class="grid">
- <div class="field"><label for="km">Quilômetros rodados</label><input id="km" type="number" min="0" step=".1" placeholder="Ex.: 120"></div>
- <div class="field"><label for="goal">Meta líquida do dia (R$)</label><input id="goal" type="number" min="0" step=".01" placeholder="Ex.: 200"></div>
-</div>
-<div class="row"><span class="note">Prévia do resultado deste lançamento</span><strong id="preview" class="positive">R$ 0,00</strong></div>
-<button class="primary" onclick="saveDay()">Salvar meu dia</button>
-<p class="note">Os dados ficam salvos neste aparelho/navegador nesta versão. Faça backup antes de limpar os dados do navegador ou trocar de aparelho.</p>
-</div>
+<section id="history" class="card hidden">
+<div class="row"><h2>Ofertas analisadas</h2><button class="secondary" onclick="exportCSV()">Exportar</button></div>
+<div id="records"><p class="note">Nenhuma análise salva ainda.</p></div>
 </section>
-<section id="history" class="hidden">
-<div class="card">
-<div class="row"><h2>Seus registros</h2><button class="secondary" onclick="exportCSV()">Exportar CSV</button></div>
-<div id="records"><p class="note">Ainda não há registros. Salve seu primeiro dia para começar.</p></div>
-</div>
-</section>
-<p class="note">O lucro mostrado considera apenas as despesas que você informar. Inclua taxas, aluguel, seguro, parcelas, impostos e uma reserva de manutenção quando aplicável. Esta ferramenta não importa ganhos automaticamente dos aplicativos.</p>
+<details class="card">
+<summary>Sobre a leitura automática das ofertas</summary>
+<p class="note">Esta versão é manual: você digita os dados exibidos na Uber ou 99. A leitura automática exigirá um aplicativo Android nativo, permissões especiais e testes de compatibilidade. O DriverControl não lê a tela nem acessa contas das plataformas nesta versão.</p>
+</details>
+<p class="note">Seus dados ficam armazenados localmente neste aparelho/navegador. Não desinstale nem limpe os dados do navegador sem exportar seu histórico.</p>
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const money=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
-const val=id=>Math.max(0,Number($(id).value)||0);
-const fields=['income','fuel','food','maintenance','other'];
-let records=JSON.parse(localStorage.getItem('dc_records')||'[]');
-$('date').value=new Date().toISOString().slice(0,10);
-function calc(){let inc=val('income'),out=val('fuel')+val('food')+val('maintenance')+val('other');$('preview').textContent=money(inc-out);$('preview').className=inc-out>=0?'positive':'negative'}
-fields.forEach(id=>$(id).addEventListener('input',calc));
-function totals(){let inc=records.reduce((s,r)=>s+r.income,0),out=records.reduce((s,r)=>s+r.expenses,0);$('totalIn').textContent=money(inc);$('totalOut').textContent=money(out);$('net').textContent=money(inc-out);$('net').className=inc-out>=0?'positive':'negative'}
-function saveDay(){
- const income=val('income'),expenses=val('fuel')+val('food')+val('maintenance')+val('other');
- if(!income&&!expenses){alert('Informe algum ganho ou despesa antes de salvar.');return}
- const r={id:Date.now(),date:$('date').value,app:$('app').value,income,expenses,fuel:val('fuel'),food:val('food'),maintenance:val('maintenance'),other:val('other'),hours:val('hours'),km:val('km'),goal:val('goal')};
- records.unshift(r);localStorage.setItem('dc_records',JSON.stringify(records));fields.forEach(id=>$(id).value='');['hours','km','goal'].forEach(id=>$(id).value='');calc();render();totals();alert('Dia salvo com sucesso!');
+const num=id=>Math.max(0,Number($(id).value)||0);
+const money=n=>Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+let latest=null;
+let records=JSON.parse(localStorage.getItem('dc_offers')||'[]');
+const inputIds=['fare','pickupKm','tripKm','pickupMin','tripMin','fuelPrice','consumption','targetKm','targetHour'];
+function analyze(){
+ const fare=num('fare'), km=num('pickupKm')+num('tripKm'), mins=num('pickupMin')+num('tripMin');
+ if(fare<=0||km<=0||mins<=0){$('verdict').className='status warn';$('verdict').textContent='Informe valor, distância total e tempo total maiores que zero.';return}
+ const perKm=fare/km, perHour=fare/(mins/60);
+ const fuel=(num('fuelPrice')>0&&num('consumption')>0)?(km/num('consumption'))*num('fuelPrice'):null;
+ const after=fuel===null?null:fare-fuel;
+ $('perKm').textContent=money(perKm);$('perHour').textContent=money(perHour);
+ $('totalKm').textContent=km.toLocaleString('pt-BR',{maximumFractionDigits:1})+' km';
+ $('totalTime').textContent=mins+' min';
+ $('fuelCost').textContent=fuel===null?'Configure veículo':money(fuel);
+ $('afterFuel').textContent=after===null?'—':money(after);
+ const checks=[];
+ if(num('targetKm')>0)checks.push(perKm>=num('targetKm'));
+ if(num('targetHour')>0)checks.push(perHour>=num('targetHour'));
+ let cls='warn',msg='Defina uma ou mais metas para receber uma avaliação personalizada.';
+ if(checks.length){if(checks.every(Boolean)){cls='good';msg='A oferta atinge todas as metas configuradas.'}
+ else if(checks.every(v=>!v)){cls='bad';msg='A oferta não atinge as metas configuradas.'}
+ else{cls='warn';msg='A oferta atinge parte das suas metas. Avalie os demais custos e o destino.'}}
+ $('verdict').className='status '+cls;$('verdict').textContent=msg;
+ latest={date:new Date().toISOString(),fare,km,mins,perKm,perHour,fuel,after,verdict:msg};
+}
+function saveOffer(){
+ if(!latest){analyze();if(!latest)return}
+ records.unshift(latest);localStorage.setItem('dc_offers',JSON.stringify(records));render();showTab('history');alert('Análise salva no histórico.');
 }
 function render(){
  const el=$('records');
- if(!records.length){el.innerHTML='<p class="note">Ainda não há registros. Salve seu primeiro dia para começar.</p>';return}
- el.innerHTML=records.map(r=>`<div class="item"><div><strong>${new Date(r.date+'T12:00:00').toLocaleDateString('pt-BR')} · ${escapeHTML(r.app)}</strong><small>Ganhos ${money(r.income)} · Despesas ${money(r.expenses)} · ${r.hours||0} h · ${r.km||0} km</small></div><strong class="${r.income-r.expenses>=0?'positive':'negative'}">${money(r.income-r.expenses)}</strong></div>`).join('');
+ if(!records.length){el.innerHTML='<p class="note">Nenhuma análise salva ainda.</p>';return}
+ el.innerHTML=records.map(r=>`<div class="item"><div><strong>${money(r.fare)} · ${r.km.toLocaleString('pt-BR')} km</strong><small>${new Date(r.date).toLocaleString('pt-BR')} · ${r.mins} min · ${money(r.perKm)}/km · ${money(r.perHour)}/h</small></div><strong>${r.after===null?'—':money(r.after)}</strong></div>`).join('');
 }
-function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function showTab(which){$('entry').classList.toggle('hidden',which!=='entry');$('history').classList.toggle('hidden',which!=='history');$('tabEntry').classList.toggle('active',which==='entry');$('tabHistory').classList.toggle('active',which==='history')}
+function showTab(tab){
+ $('calculator').classList.toggle('hidden',tab!=='calculator');$('history').classList.toggle('hidden',tab!=='history');
+ $('tabCalc').classList.toggle('active',tab==='calculator');$('tabHistory').classList.toggle('active',tab==='history');
+}
 function exportCSV(){
- if(!records.length){alert('Não há registros para exportar.');return}
- const rows=[['Data','Aplicativo','Ganhos','Despesas','Lucro','Horas','Km'],...records.map(r=>[r.date,r.app,r.income,r.expenses,r.income-r.expenses,r.hours,r.km])];
+ if(!records.length){alert('Não há análises para exportar.');return}
+ const rows=[['Data','Oferta R$','Distância km','Tempo min','R$/km','R$/hora','Combustível R$','Após combustível R$'],...records.map(r=>[r.date,r.fare,r.km,r.mins,r.perKm,r.perHour,r.fuel??'',r.after??''])];
  const csv='\ufeff'+rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n');
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='drivercontrol-registros.csv';a.click();URL.revokeObjectURL(a.href);
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='drivercontrol-ofertas.csv';a.click();URL.revokeObjectURL(a.href);
 }
-render();totals();calc();
+inputIds.forEach(id=>$(id).addEventListener('input',()=>{latest=null}));
+render();
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
 </script>
 </body></html>

@@ -1,7 +1,7 @@
 {
-  "name": "DriverControl - Ganhos e despesas",
+  "name": "DriverControl — Analisador de Corridas",
   "short_name": "DriverControl",
-  "description": "Controle ganhos, despesas e lucro do seu trabalho.",
+  "description": "Analise ofertas por quilômetro, hora e custo estimado.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
