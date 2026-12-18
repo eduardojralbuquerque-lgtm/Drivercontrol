@@ -1,0 +1,14 @@
+DRIVERCONTROL ANDROID — ALPHA 1
+
+Esta primeira etapa cria apenas a janela flutuante.
+Ainda NÃO lê a tela da Uber/99 e NÃO calcula ofertas automaticamente.
+
+Como adicionar sem apagar a versão web:
+1. Abra seu repositório GitHub.
+2. Envie a pasta android/ e a pasta .github/ deste pacote para a raiz do repositório.
+3. Preserve os arquivos existentes index.html, manifest.webmanifest, sw.js e icon.svg.
+4. Depois do envio, abra a aba Actions no GitHub.
+5. Execute 'Build DriverControl APK' (ou aguarde o fluxo iniciar após o push).
+6. Quando terminar com sucesso, abra a execução e baixe o artefato 'DriverControl-debug-apk'.
+
+O APK é de teste (debug), não é uma versão pronta para publicação na Play Store.
