@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="Controle ganhos, despesas e lucro do seu trabalho como motorista ou entregador.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>DriverControl</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d2e;--line:#263449;--muted:#9aabc1;--green:#38d996;--red:#ff7373;--blue:#77a9ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f4f7fb;font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:680px;margin:auto;padding:22px 16px 40px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.logo{font-weight:850;font-size:22px;letter-spacing:-.7px}.logo span{color:var(--green)}
+.tag{font-size:11px;color:var(--green);border:1px solid #28694f;padding:5px 9px;border-radius:99px}
+h1{font-size:25px;margin:8px 0 5px;letter-spacing:-.7px}p.sub{color:var(--muted);margin:0 0 20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:13px 0}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.metric{background:#0d1726;border-radius:13px;padding:13px}.metric small{color:var(--muted);display:block;margin-bottom:7px}.metric strong{font-size:22px}
+.metric.net{grid-column:1/-1;border:1px solid #28694f}.metric.net strong{font-size:30px;color:var(--green)}
+h2{font-size:17px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{font-size:12px;color:var(--muted);display:block;margin-bottom:6px}
+input,select{width:100%;background:#0b1422;color:#fff;border:1px solid var(--line);border-radius:11px;padding:12px;font:inherit;min-width:0}
+input:focus,select:focus{outline:2px solid var(--blue);border-color:transparent}
+.field{margin-bottom:12px}
+button{border:0;border-radius:12px;padding:13px 15px;font:700 15px inherit;cursor:pointer}
+.primary{width:100%;background:var(--green);color:#062116;margin-top:5px}
+.secondary{background:#22334b;color:#eaf1fb}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.item{border-top:1px solid var(--line);padding:12px 0;display:flex;justify-content:space-between;gap:10px}
+.item small{color:var(--muted);display:block;margin-top:3px}
+.positive{color:var(--green)}.negative{color:var(--red)}
+.note{color:var(--muted);font-size:12px;line-height:1.5}
+.tabs{display:flex;gap:8px;margin:18px 0}.tabs button{flex:1;background:#172438;color:#b9c7d9}.tabs button.active{background:#29405d;color:white}
+.hidden{display:none}
+@media(max-width:380px){.grid{grid-template-columns:1fr}.metric strong{font-size:19px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="logo">Driver<span>Control</span></div><div class="tag">VERSÃO 1.0</div></header>
+<h1>Seu trabalho, sob controle.</h1>
+<p class="sub">Registre o dia e descubra quanto realmente sobrou.</p>
+<div class="summary">
+ <div class="metric"><small>Faturamento</small><strong id="totalIn">R$ 0,00</strong></div>
+ <div class="metric"><small>Despesas</small><strong id="totalOut">R$ 0,00</strong></div>
+ <div class="metric net"><small>Lucro líquido registrado</small><strong id="net">R$ 0,00</strong></div>
+</div>
+<div class="tabs">
+ <button class="active" id="tabEntry" onclick="showTab('entry')">Lançar dia</button>
+ <button id="tabHistory" onclick="showTab('history')">Histórico</button>
+</div>
+<section id="entry">
+<div class="card">
+<h2>1. Ganhos</h2>
+<div class="grid">
+ <div class="field"><label for="date">Data</label><input id="date" type="date"></div>
+ <div class="field"><label for="app">Aplicativo / origem</label><select id="app"><option>Uber</option><option>99</option><option>iFood</option><option>Rappi</option><option>Entrega própria</option><option>Outro</option></select></div>
+ <div class="field"><label for="income">Total recebido (R$)</label><input id="income" type="number" min="0" step=".01" placeholder="Ex.: 250"></div>
+ <div class="field"><label for="hours">Horas trabalhadas</label><input id="hours" type="number" min="0" step=".25" placeholder="Ex.: 8"></div>
+</div>
+</div>
+<div class="card">
+<h2>2. Despesas</h2>
+<div class="grid">
+ <div class="field"><label for="fuel">Combustível (R$)</label><input id="fuel" type="number" min="0" step=".01" placeholder="0,00"></div>
+ <div class="field"><label for="food">Alimentação (R$)</label><input id="food" type="number" min="0" step=".01" placeholder="0,00"></div>
+ <div class="field"><label for="maintenance">Manutenção / reserva (R$)</label><input id="maintenance" type="number" min="0" step=".01" placeholder="0,00"></div>
+ <div class="field"><label for="other">Outras despesas (R$)</label><input id="other" type="number" min="0" step=".01" placeholder="0,00"></div>
+</div>
+</div>
+<div class="card">
+<h2>3. Desempenho</h2>
+<div class="grid">
+ <div class="field"><label for="km">Quilômetros rodados</label><input id="km" type="number" min="0" step=".1" placeholder="Ex.: 120"></div>
+ <div class="field"><label for="goal">Meta líquida do dia (R$)</label><input id="goal" type="number" min="0" step=".01" placeholder="Ex.: 200"></div>
+</div>
+<div class="row"><span class="note">Prévia do resultado deste lançamento</span><strong id="preview" class="positive">R$ 0,00</strong></div>
+<button class="primary" onclick="saveDay()">Salvar meu dia</button>
+<p class="note">Os dados ficam salvos neste aparelho/navegador nesta versão. Faça backup antes de limpar os dados do navegador ou trocar de aparelho.</p>
+</div>
+</section>
+<section id="history" class="hidden">
+<div class="card">
+<div class="row"><h2>Seus registros</h2><button class="secondary" onclick="exportCSV()">Exportar CSV</button></div>
+<div id="records"><p class="note">Ainda não há registros. Salve seu primeiro dia para começar.</p></div>
+</div>
+</section>
+<p class="note">O lucro mostrado considera apenas as despesas que você informar. Inclua taxas, aluguel, seguro, parcelas, impostos e uma reserva de manutenção quando aplicável. Esta ferramenta não importa ganhos automaticamente dos aplicativos.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const money=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const val=id=>Math.max(0,Number($(id).value)||0);
+const fields=['income','fuel','food','maintenance','other'];
+let records=JSON.parse(localStorage.getItem('dc_records')||'[]');
+$('date').value=new Date().toISOString().slice(0,10);
+function calc(){let inc=val('income'),out=val('fuel')+val('food')+val('maintenance')+val('other');$('preview').textContent=money(inc-out);$('preview').className=inc-out>=0?'positive':'negative'}
+fields.forEach(id=>$(id).addEventListener('input',calc));
+function totals(){let inc=records.reduce((s,r)=>s+r.income,0),out=records.reduce((s,r)=>s+r.expenses,0);$('totalIn').textContent=money(inc);$('totalOut').textContent=money(out);$('net').textContent=money(inc-out);$('net').className=inc-out>=0?'positive':'negative'}
+function saveDay(){
+ const income=val('income'),expenses=val('fuel')+val('food')+val('maintenance')+val('other');
+ if(!income&&!expenses){alert('Informe algum ganho ou despesa antes de salvar.');return}
+ const r={id:Date.now(),date:$('date').value,app:$('app').value,income,expenses,fuel:val('fuel'),food:val('food'),maintenance:val('maintenance'),other:val('other'),hours:val('hours'),km:val('km'),goal:val('goal')};
+ records.unshift(r);localStorage.setItem('dc_records',JSON.stringify(records));fields.forEach(id=>$(id).value='');['hours','km','goal'].forEach(id=>$(id).value='');calc();render();totals();alert('Dia salvo com sucesso!');
+}
+function render(){
+ const el=$('records');
+ if(!records.length){el.innerHTML='<p class="note">Ainda não há registros. Salve seu primeiro dia para começar.</p>';return}
+ el.innerHTML=records.map(r=>`<div class="item"><div><strong>${new Date(r.date+'T12:00:00').toLocaleDateString('pt-BR')} · ${escapeHTML(r.app)}</strong><small>Ganhos ${money(r.income)} · Despesas ${money(r.expenses)} · ${r.hours||0} h · ${r.km||0} km</small></div><strong class="${r.income-r.expenses>=0?'positive':'negative'}">${money(r.income-r.expenses)}</strong></div>`).join('');
+}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showTab(which){$('entry').classList.toggle('hidden',which!=='entry');$('history').classList.toggle('hidden',which!=='history');$('tabEntry').classList.toggle('active',which==='entry');$('tabHistory').classList.toggle('active',which==='history')}
+function exportCSV(){
+ if(!records.length){alert('Não há registros para exportar.');return}
+ const rows=[['Data','Aplicativo','Ganhos','Despesas','Lucro','Horas','Km'],...records.map(r=>[r.date,r.app,r.income,r.expenses,r.income-r.expenses,r.hours,r.km])];
+ const csv='\ufeff'+rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='drivercontrol-registros.csv';a.click();URL.revokeObjectURL(a.href);
+}
+render();totals();calc();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+</script>
+</body></html>
